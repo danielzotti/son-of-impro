@@ -15,3 +15,5 @@ Visita `http://localhost:8000/`.
 ## Pagina QR da stampare
 
 Apri `qr.html` (oppure `http://localhost:8000/qr.html` con il server locale) e stampala in formato A4 verticale, al 100% e senza intestazioni o piè di pagina del browser. Il QR code rimanda a <https://qr.zotti.dev/s/XYwZffncXrGRXnFXlKdspJEI5Zv>. Immagine della mela e QR sono salvati localmente nella cartella `img/`.
+
+Per ottenere sei copie più piccole sullo stesso foglio A4, apri `qr2.html` e usa le stesse impostazioni di stampa. Le linee tratteggiate indicano dove tagliare.
