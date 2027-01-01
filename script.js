@@ -6,15 +6,24 @@
     { name: 'Antonio Vulpio', src: 'img/antonio-vulpio.jpg' },
     { name: 'Barbara Buono', src: 'img/barbara-buono.jpg' },
     { name: 'Daniel Zotti', src: 'img/daniel-zotti.jpg' },
+    { name: 'Daniele Daniele', src: 'img/daniele-daniele.jpg' },
     { name: 'Daniele Ferrari', src: 'img/daniele-ferrari.jpg' },
     { name: 'Daniele Sala', src: 'img/daniele-sala.jpg' },
     { name: 'Diego Ingold', src: 'img/diego-ingold.jpg' },
     { name: 'Diego Martone', src: 'img/diego-martone.jpg' },
     { name: 'Emanuele Zazza Ceripa', src: 'img/emanuele-zazza-ceripa.jpg' },
+    { name: 'Fabio Magnani', src: 'img/fabio-magnani.jpg' },
     { name: 'Felipe Ortiz', src: 'img/felipe-ortiz.jpg' },
+    { name: 'Fena Ortalli', src: 'img/fena-ortalli.jpg' },
+    { name: 'Gael Perry', src: 'img/gael-perry.jpg' },
+    { name: 'Gregory Eve', src: 'img/gregory-eve.jpg' },
+    { name: 'Hila Di Castro', src: 'img/hila-di-castro.jpg' },
     { name: 'Manuele Zecchini', src: 'img/manuele-zecchini.jpg' },
     { name: 'Max Caiti', src: 'img/max-caiti.jpg' },
+    { name: 'Paula Galimberti', src: 'img/paula-galimberti.jpg' },
     { name: 'Stefania Malaguti', src: 'img/stefania-malaguti.jpg' },
+    { name: 'Tiziano Storti', src: 'img/tiziano-storti.jpg' },
+    { name: 'Vincent Van Nieuwenhuyze', src: 'img/vincent-van-nieuwenhuyze.jpg' },
   ];
 
   const REVEAL_DURATION_MS = 3400;
@@ -63,7 +72,7 @@
   }
 
   /**
-   * Build a new equiprobable Fisher-Yates shuffled deck of all 9 improvisers,
+   * Build a new equiprobable Fisher-Yates shuffled deck of all improvisers,
    * ensuring the first draw of a new cycle never repeats the last draw of the previous one.
    */
   function refillDeck() {
