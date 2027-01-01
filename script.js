@@ -14,7 +14,7 @@
     { name: 'Emanuele Zazza Ceripa', src: 'img/emanuele-zazza-ceripa.jpg' },
     { name: 'Fabio Magnani', src: 'img/fabio-magnani.jpg' },
     { name: 'Felipe Ortiz', src: 'img/felipe-ortiz.jpg' },
-    { name: 'Fena Ortalli', src: 'img/fena-ortalli.jpg' },
+    { name: 'Feña Ortalli', src: 'img/fena-ortalli.jpg' },
     { name: 'Gael Perry', src: 'img/gael-perry.jpg' },
     { name: 'Gregory Eve', src: 'img/gregory-eve.jpg' },
     { name: 'Hila Di Castro', src: 'img/hila-di-castro.jpg' },
