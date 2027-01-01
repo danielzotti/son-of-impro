@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0d0e12">
+  <meta name="description" content="Son of Impro — Clicca sul quadro per scoprire quale improvvisatore si nasconde dietro la mela.">
+  <title>Son of Impro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="gallery-spotlight" aria-hidden="true"></div>
+
+  <main class="gallery">
+    <figure class="exhibit">
+      <div class="frame-outer">
+        <div class="frame-mat">
+          <button
+            type="button"
+            id="painting-trigger"
+            class="painting-button"
+            aria-describedby="plaque-prompt"
+            aria-label="Clicca sul quadro per vedere chi si nasconde dietro la mela"
+          >
+            <span class="painting-stage">
+              <img
+                id="base-painting"
+                class="painting-img painting-base"
+                src="img/quadro-magritte.png"
+                alt="Son of Impro: quadro in stile Magritte con la mela verde davanti al volto"
+                width="574"
+                height="908"
+                fetchpriority="high"
+                decoding="async"
+              >
+              <img
+                id="reveal-painting"
+                class="painting-img painting-reveal"
+                src=""
+                alt=""
+                width="788"
+                height="1246"
+                fetchpriority="low"
+                decoding="async"
+                aria-hidden="true"
+              >
+              <span class="apple-glow" aria-hidden="true"></span>
+              <span class="reveal-bloom" aria-hidden="true"></span>
+              <span class="canvas-vignette" aria-hidden="true"></span>
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <figcaption class="plaque">
+        <h1 class="plaque-title">Son of Impro</h1>
+        <span class="plaque-rule" aria-hidden="true"></span>
+
+        <div class="plaque-body">
+          <p id="plaque-prompt" class="plaque-prompt">
+            Clicca sul quadro per vedere chi si nasconde dietro la mela
+          </p>
+
+          <div id="plaque-result" class="plaque-result" hidden>
+            <p id="person-name" class="plaque-name"></p>
+            <button type="button" id="retry-btn" class="retry-btn">
+              <svg class="retry-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4.5 12a7.5 7.5 0 1 1 2.2 5.3M4.5 12V7.5M4.5 12H9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span>Riprova</span>
+            </button>
+          </div>
+        </div>
+      </figcaption>
+    </figure>
+
+    <p id="live-announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></p>
+  </main>
+
+  <script src="script.js" defer></script>
+</body>
+</html>

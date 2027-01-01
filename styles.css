@@ -1,0 +1,453 @@
+:root {
+  --wall-bg: #0d0e12;
+  --wall-mid: #161820;
+  --plaque-bg: rgba(20, 21, 27, 0.88);
+  --plaque-border: rgba(208, 179, 118, 0.28);
+  --brass-light: #e2c786;
+  --brass-mid: #b6924b;
+  --brass-dark: #6f5525;
+  --mat-color: #ece6d8;
+  --mat-shadow: #c8bfa9;
+  --ink-primary: #f5f0e4;
+  --ink-secondary: #b9b3a4;
+  --apple-origin: 52% 28%;
+  --font-display: "Cormorant Garamond", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--wall-bg);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  min-height: 100svh;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  position: relative;
+  overflow-x: clip;
+  background:
+    radial-gradient(ellipse 85% 55% at 50% 0%, rgba(255, 240, 204, 0.1) 0%, transparent 62%),
+    radial-gradient(circle at 50% 42%, var(--wall-mid) 0%, var(--wall-bg) 74%);
+  padding:
+    max(14px, env(safe-area-inset-top))
+    max(16px, env(safe-area-inset-right))
+    max(16px, env(safe-area-inset-bottom))
+    max(16px, env(safe-area-inset-left));
+}
+
+.gallery-spotlight {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 64% 48% at 50% 18%, rgba(246, 224, 174, 0.085) 0%, transparent 72%);
+  z-index: 0;
+}
+
+.gallery {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 440px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.exhibit {
+  margin: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(14px, 2.4dvh, 22px);
+}
+
+/* Museum brass frame + archival passe-partout */
+.frame-outer {
+  padding: clamp(5px, 1.3vw, 7px);
+  border-radius: 3px;
+  background: linear-gradient(
+    140deg,
+    var(--brass-light) 0%,
+    var(--brass-mid) 32%,
+    var(--brass-dark) 62%,
+    var(--brass-mid) 88%,
+    var(--brass-light) 100%
+  );
+  box-shadow:
+    0 24px 56px rgba(0, 0, 0, 0.72),
+    0 8px 20px rgba(0, 0, 0, 0.5),
+    0 0 0 1px rgba(255, 240, 200, 0.12),
+    inset 0 1px 1px rgba(255, 246, 220, 0.45),
+    inset 0 -1px 2px rgba(42, 30, 10, 0.65);
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.65s ease;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .exhibit.is-revealed .frame-outer {
+    transform: scale(1.012);
+    box-shadow:
+      0 28px 66px rgba(0, 0, 0, 0.78),
+      0 10px 26px rgba(0, 0, 0, 0.55),
+      0 0 36px rgba(226, 199, 134, 0.12),
+      inset 0 1px 1px rgba(255, 246, 220, 0.5);
+  }
+}
+
+.frame-mat {
+  padding: clamp(10px, 2.4vw, 15px);
+  background: linear-gradient(165deg, #f1ece0 0%, var(--mat-color) 65%, #e2dac9 100%);
+  border-radius: 1px;
+  box-shadow:
+    inset 0 1px 3px rgba(0, 0, 0, 0.35),
+    inset 0 0 0 1px rgba(105, 89, 60, 0.18);
+}
+
+/* Interactive painting button (unclipped so focus-visible outline stays intact) */
+.painting-button {
+  appearance: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: block;
+  background: #1a1b1f;
+  cursor: pointer;
+  position: relative;
+  border-radius: 1px;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  /* Fit comfortably inside any vertical smartphone screen above the plaque */
+  height: min(64dvh, calc(82vw * 908 / 574), 560px);
+  aspect-ratio: 574 / 908;
+  width: auto;
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.3),
+    0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+.painting-button:focus-visible {
+  outline: 3px solid var(--brass-light);
+  outline-offset: 6px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .painting-button:active .painting-stage {
+    transform: scale(0.992);
+  }
+}
+
+.painting-stage {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  transition: transform 0.18s ease-out;
+}
+
+.painting-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+
+.painting-base {
+  z-index: 1;
+}
+
+/* Surrealist radial reveal centered on the apple (52% 28%) */
+.painting-reveal {
+  z-index: 2;
+  opacity: 0;
+  transition: opacity 0.22s ease;
+}
+
+.exhibit.is-revealed .painting-reveal {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .painting-reveal {
+    clip-path: circle(0% at var(--apple-origin));
+    transform: scale(1.028);
+    transform-origin: var(--apple-origin);
+    transition:
+      clip-path 0.6s cubic-bezier(0.4, 0, 0.2, 1),
+      transform 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.38s ease-out;
+  }
+
+  .exhibit.is-revealed .painting-reveal {
+    clip-path: circle(135% at var(--apple-origin));
+    transform: scale(1);
+    transition:
+      clip-path 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.32s ease-out;
+  }
+}
+
+/* Subtle breathing spotlight cue on the apple when unrevealed */
+.apple-glow {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    circle 18% at var(--apple-origin),
+    rgba(255, 252, 232, 0.24) 0%,
+    rgba(182, 224, 118, 0.08) 45%,
+    transparent 100%
+  );
+  transition: opacity 0.35s ease;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .exhibit:not(.is-revealed) .apple-glow {
+    animation: appleBreath 3.8s ease-in-out infinite;
+  }
+}
+
+@keyframes appleBreath {
+  0%, 100% {
+    opacity: 0.12;
+  }
+  50% {
+    opacity: 0.62;
+  }
+}
+
+/* Soft surreal light bloom expanding once on reveal */
+.reveal-bloom {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    circle 26% at var(--apple-origin),
+    rgba(255, 250, 236, 0.55) 0%,
+    rgba(255, 240, 200, 0.16) 45%,
+    transparent 100%
+  );
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .exhibit.is-blooming .reveal-bloom {
+    animation: surrealBloom 0.78s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+}
+
+@keyframes surrealBloom {
+  0% {
+    opacity: 0;
+    transform: scale(0.45);
+    transform-origin: var(--apple-origin);
+  }
+  30% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.4);
+    transform-origin: var(--apple-origin);
+  }
+}
+
+.canvas-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.22);
+}
+
+/* Museum plaque */
+.plaque {
+  width: min(100%, 340px);
+  padding: clamp(12px, 2dvh, 16px) 18px;
+  border-radius: 3px;
+  background: var(--plaque-bg);
+  border: 1px solid var(--plaque-border);
+  box-shadow:
+    0 12px 30px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 244, 214, 0.08);
+  text-align: center;
+  backdrop-filter: blur(8px);
+}
+
+.plaque-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(1.35rem, 1rem + 1.8vw, 1.85rem);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.15;
+  color: var(--ink-primary);
+}
+
+.plaque-rule {
+  display: block;
+  width: 44px;
+  height: 1px;
+  margin: 8px auto 10px;
+  background: linear-gradient(90deg, transparent, var(--brass-light), transparent);
+  opacity: 0.7;
+}
+
+/* Fixed minimum height prevents layout jump between prompt and revealed state */
+.plaque-body {
+  min-block-size: 76px;
+  display: grid;
+  place-items: center;
+}
+
+.plaque-prompt {
+  margin: 0;
+  max-width: 28ch;
+  font-size: clamp(0.875rem, 0.8rem + 0.4vw, 0.98rem);
+  line-height: 1.45;
+  color: var(--ink-secondary);
+}
+
+.plaque-result {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.plaque-result[hidden],
+.plaque-prompt[hidden] {
+  display: none;
+}
+
+.plaque-name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(1.35rem, 1.05rem + 1.5vw, 1.7rem);
+  line-height: 1.15;
+  letter-spacing: 0.02em;
+  color: var(--brass-light);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .exhibit.is-revealed .plaque-result {
+    animation: plaqueFadeIn 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+@keyframes plaqueFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.retry-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-block-size: 40px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(226, 199, 134, 0.38);
+  background: rgba(226, 199, 134, 0.08);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+@media (pointer: coarse) {
+  .retry-btn {
+    min-block-size: 44px;
+    padding-inline: 20px;
+  }
+}
+
+.retry-btn:hover {
+  background: rgba(226, 199, 134, 0.16);
+  border-color: rgba(226, 199, 134, 0.65);
+}
+
+.retry-btn:active {
+  background: rgba(226, 199, 134, 0.22);
+}
+
+.retry-btn:focus-visible {
+  outline: 3px solid var(--brass-light);
+  outline-offset: 3px;
+}
+
+.retry-icon {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+/* Visually hidden helper for screen reader announcements */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* Extra breathing room on very short screens (e.g. iPhone SE / landscape) */
+@media (max-height: 700px) {
+  .painting-button {
+    height: min(58dvh, calc(82vw * 908 / 574), 480px);
+  }
+
+  .plaque {
+    padding: 10px 14px;
+  }
+
+  .plaque-body {
+    min-block-size: 68px;
+  }
+}
