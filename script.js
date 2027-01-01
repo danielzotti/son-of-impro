@@ -3,11 +3,15 @@
 
   const IMPROVISERS = [
     { name: 'Andrea Zanni', src: 'img/andrea-zanni.jpg' },
+    { name: 'Antonio Vulpio', src: 'img/antonio-vulpio.jpg' },
     { name: 'Barbara Buono', src: 'img/barbara-buono.jpg' },
     { name: 'Daniel Zotti', src: 'img/daniel-zotti.jpg' },
     { name: 'Daniele Ferrari', src: 'img/daniele-ferrari.jpg' },
     { name: 'Daniele Sala', src: 'img/daniele-sala.jpg' },
+    { name: 'Diego Ingold', src: 'img/diego-ingold.jpg' },
     { name: 'Diego Martone', src: 'img/diego-martone.jpg' },
+    { name: 'Emanuele Zazza Ceripa', src: 'img/emanuele-zazza-ceripa.jpg' },
+    { name: 'Felipe Ortiz', src: 'img/felipe-ortiz.jpg' },
     { name: 'Manuele Zecchini', src: 'img/manuele-zecchini.jpg' },
     { name: 'Max Caiti', src: 'img/max-caiti.jpg' },
     { name: 'Stefania Malaguti', src: 'img/stefania-malaguti.jpg' },
