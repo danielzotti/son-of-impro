@@ -16,43 +16,65 @@
 
   <main class="gallery">
     <figure class="exhibit">
-      <div class="frame-outer">
-        <div class="frame-mat">
-          <button
-            type="button"
-            id="painting-trigger"
-            class="painting-button"
-            aria-describedby="plaque-prompt"
-            aria-label="Clicca sul quadro per vedere chi si nasconde dietro la mela"
-          >
-            <span class="painting-stage">
-              <img
-                id="base-painting"
-                class="painting-img painting-base"
-                src="img/quadro-magritte.png"
-                alt="Son of Impro: quadro in stile Magritte con la mela verde davanti al volto"
-                width="574"
-                height="908"
-                fetchpriority="high"
-                decoding="async"
-              >
-              <img
-                id="reveal-painting"
-                class="painting-img painting-reveal"
-                src=""
-                alt=""
-                width="788"
-                height="1246"
-                fetchpriority="low"
-                decoding="async"
-                aria-hidden="true"
-              >
-              <span class="apple-glow" aria-hidden="true"></span>
-              <span class="reveal-bloom" aria-hidden="true"></span>
-              <span class="canvas-vignette" aria-hidden="true"></span>
+      <div class="painting-scene">
+        <span class="scene-aura" aria-hidden="true"></span>
+        <span class="scene-wall-shadow" aria-hidden="true"></span>
+
+        <button
+          type="button"
+          id="painting-trigger"
+          class="painting-button"
+          aria-describedby="plaque-prompt"
+          aria-label="Clicca sul quadro per vedere chi si nasconde dietro la mela"
+        >
+          <span class="painting-card">
+            <span class="card-face card-front">
+              <span class="frame-outer">
+                <span class="frame-mat">
+                  <span class="painting-stage">
+                    <img
+                      id="base-painting"
+                      class="painting-img"
+                      src="img/quadro-magritte.png"
+                      alt="Son of Impro: quadro in stile Magritte con la mela verde davanti al volto"
+                      width="574"
+                      height="908"
+                      fetchpriority="high"
+                      decoding="async"
+                    >
+                    <span class="apple-glow" aria-hidden="true"></span>
+                    <span class="canvas-vignette" aria-hidden="true"></span>
+                  </span>
+                </span>
+              </span>
             </span>
-          </button>
-        </div>
+
+            <span class="card-face card-back">
+              <span class="frame-outer">
+                <span class="frame-mat">
+                  <span class="painting-stage">
+                    <img
+                      id="reveal-painting"
+                      class="painting-img"
+                      src=""
+                      alt=""
+                      width="788"
+                      height="1246"
+                      fetchpriority="low"
+                      decoding="async"
+                      aria-hidden="true"
+                    >
+                    <span class="reveal-sheen" aria-hidden="true"></span>
+                    <span class="canvas-vignette" aria-hidden="true"></span>
+                  </span>
+                </span>
+              </span>
+            </span>
+
+            <span class="card-edge card-edge-left" aria-hidden="true"></span>
+            <span class="card-edge card-edge-right" aria-hidden="true"></span>
+          </span>
+        </button>
       </div>
 
       <figcaption class="plaque">
@@ -62,6 +84,10 @@
         <div class="plaque-body">
           <p id="plaque-prompt" class="plaque-prompt">
             Clicca sul quadro per vedere chi si nasconde dietro la mela
+          </p>
+
+          <p id="plaque-suspense" class="plaque-suspense" hidden>
+            Chi c'è dietro la mela…
           </p>
 
           <div id="plaque-result" class="plaque-result" hidden>

@@ -13,20 +13,33 @@
     { name: 'Stefania Malaguti', src: 'img/stefania-malaguti.jpg' },
   ];
 
+  const REVEAL_DURATION_MS = 3400;
+  const PLAQUE_REVEAL_DELAY_MS = 2650;
+  const RESET_DURATION_MS = 750;
+
   const exhibit = document.querySelector('.exhibit');
+  const paintingCard = document.querySelector('.painting-card');
   const paintingTrigger = document.getElementById('painting-trigger');
   const revealImg = document.getElementById('reveal-painting');
   const plaquePrompt = document.getElementById('plaque-prompt');
+  const plaqueSuspense = document.getElementById('plaque-suspense');
   const plaqueResult = document.getElementById('plaque-result');
   const personNameEl = document.getElementById('person-name');
   const retryBtn = document.getElementById('retry-btn');
   const announcer = document.getElementById('live-announcer');
 
+  const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
   const preloaded = new Map();
   let deck = [];
   let lastPickedIndex = -1;
   let isRevealed = false;
   let isBusy = false;
+  let activeTimers = [];
+
+  function clearTimers() {
+    activeTimers.forEach((id) => window.clearTimeout(id));
+    activeTimers = [];
+  }
 
   /**
    * Cryptographically uniform integer in [0, maxExclusive).
@@ -56,7 +69,6 @@
       [indices[i], indices[j]] = [indices[j], indices[i]];
     }
     if (indices.length > 1 && indices[indices.length - 1] === lastPickedIndex) {
-      // Deck pops from the end; swap last element with a random earlier slot.
       const swapWith = randomInt(indices.length - 1);
       const lastPos = indices.length - 1;
       [indices[lastPos], indices[swapWith]] = [indices[swapWith], indices[lastPos]];
@@ -77,7 +89,6 @@
     }
     const idx = deck.pop();
     lastPickedIndex = idx;
-    // Prepare the next cycle's top image ahead of time
     preloadImage(IMPROVISERS[peekNextIndex()].src);
     return IMPROVISERS[idx];
   }
@@ -103,16 +114,23 @@
     return promise;
   }
 
-  function triggerBloom() {
-    exhibit.classList.remove('is-blooming');
-    // Force reflow so the bloom animation replays cleanly on every reveal
-    void exhibit.offsetWidth;
-    exhibit.classList.add('is-blooming');
+  function showResultPlaque(person) {
+    plaqueSuspense.hidden = true;
+    personNameEl.textContent = person.name;
+    plaqueResult.hidden = false;
+
+    paintingTrigger.removeAttribute('aria-describedby');
+    paintingTrigger.setAttribute(
+      'aria-label',
+      `Dietro la mela c'è ${person.name}. Clicca sul quadro per rimettere la mela e riprovare.`
+    );
+    announcer.textContent = `Dietro la mela c'è ${person.name}.`;
   }
 
   async function revealNext() {
     if (isBusy || isRevealed) return;
     isBusy = true;
+    clearTimers();
 
     const person = drawNextImproviser();
 
@@ -126,35 +144,68 @@
     revealImg.alt = `Son of Impro: ${person.name} dietro la mela`;
     revealImg.removeAttribute('aria-hidden');
 
-    personNameEl.textContent = person.name;
-    plaquePrompt.hidden = true;
-    plaqueResult.hidden = false;
-
-    paintingTrigger.removeAttribute('aria-describedby');
-    paintingTrigger.setAttribute(
-      'aria-label',
-      `Dietro la mela c'è ${person.name}. Clicca sul quadro per rimettere la mela e riprovare.`
-    );
-
-    requestAnimationFrame(() => {
+    if (reducedMotionQuery.matches) {
       exhibit.classList.add('is-revealed');
-      triggerBloom();
+      plaquePrompt.hidden = true;
+      showResultPlaque(person);
       isRevealed = true;
-      announcer.textContent = `Dietro la mela c'è ${person.name}.`;
-      window.setTimeout(() => {
-        isBusy = false;
-      }, 280);
-    });
+      isBusy = false;
+      return;
+    }
+
+    // Start suspenseful plaque state immediately while the 3D frame lifts and turns
+    plaquePrompt.hidden = true;
+    plaqueResult.hidden = true;
+    plaqueSuspense.hidden = false;
+    paintingTrigger.setAttribute('aria-describedby', 'plaque-suspense');
+    announcer.textContent = 'Il quadro si sta girando…';
+
+    exhibit.classList.remove('is-revealing');
+    void paintingCard.offsetWidth;
+    exhibit.classList.add('is-revealing');
+
+    // Reveal the name right as the portrait turns face-forward
+    const plaqueTimer = window.setTimeout(() => {
+      showResultPlaque(person);
+    }, PLAQUE_REVEAL_DELAY_MS);
+
+    const finishReveal = () => {
+      clearTimers();
+      exhibit.classList.remove('is-revealing');
+      exhibit.classList.add('is-revealed');
+      if (plaqueResult.hidden) {
+        showResultPlaque(person);
+      }
+      isRevealed = true;
+      isBusy = false;
+    };
+
+    const onAnimEnd = (event) => {
+      if (event.target !== paintingCard) return;
+      paintingCard.removeEventListener('animationend', onAnimEnd);
+      finishReveal();
+    };
+    paintingCard.addEventListener('animationend', onAnimEnd);
+
+    // Safety fallback in case animationend is skipped (e.g. tab backgrounded)
+    const fallbackTimer = window.setTimeout(() => {
+      paintingCard.removeEventListener('animationend', onAnimEnd);
+      if (isBusy) finishReveal();
+    }, REVEAL_DURATION_MS + 150);
+
+    activeTimers.push(plaqueTimer, fallbackTimer);
   }
 
   function resetToApple() {
     if (isBusy || !isRevealed) return;
     isBusy = true;
+    clearTimers();
 
-    exhibit.classList.remove('is-revealed', 'is-blooming');
+    exhibit.classList.remove('is-revealed', 'is-revealing');
     revealImg.setAttribute('aria-hidden', 'true');
 
     plaqueResult.hidden = true;
+    plaqueSuspense.hidden = true;
     plaquePrompt.hidden = false;
 
     paintingTrigger.setAttribute('aria-describedby', 'plaque-prompt');
@@ -162,13 +213,14 @@
       'aria-label',
       'Clicca sul quadro per vedere chi si nasconde dietro la mela'
     );
-
-    isRevealed = false;
     announcer.textContent = 'Quadro ripristinato con la mela. Clicca sul quadro per scoprire un altro improvvisatore.';
 
-    window.setTimeout(() => {
+    const unlockDelay = reducedMotionQuery.matches ? 100 : RESET_DURATION_MS;
+    const resetTimer = window.setTimeout(() => {
+      isRevealed = false;
       isBusy = false;
-    }, 280);
+    }, unlockDelay);
+    activeTimers.push(resetTimer);
   }
 
   paintingTrigger.addEventListener('click', () => {
@@ -184,7 +236,6 @@
     paintingTrigger.focus({ preventScroll: true });
   });
 
-  // Initialize shuffled deck and gently preload images after LCP has settled
   refillDeck();
 
   window.addEventListener('load', () => {
